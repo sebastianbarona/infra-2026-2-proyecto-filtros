@@ -11,6 +11,8 @@ COPY trabajador/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY --from=compilar /src/motor/motor /app/motor
 COPY trabajador/app.py .
+RUN useradd --system --uid 10001 --no-create-home app
+USER 10001
 ENV MOTOR=/app/motor OMP_NUM_THREADS=2
 EXPOSE 8000
 CMD ["gunicorn", "-b", "0.0.0.0:8000", "-w", "2", "--timeout", "300", "app:app"]
