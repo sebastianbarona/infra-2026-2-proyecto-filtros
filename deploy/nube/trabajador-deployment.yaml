@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trabajador
+  namespace: filtros
+  labels:
+    app: trabajador
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trabajador
+  template:
+    metadata:
+      labels:
+        app: trabajador
+    spec:
+      # el trabajador no usa la API de Kubernetes
+      automountServiceAccountToken: false
+      # para que cada réplica quede en un nodo distinto
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: trabajador
+      containers:
+        - name: trabajador
+          image: ${IMAGEN_TRABAJADOR}
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: OMP_NUM_THREADS
+              valueFrom:
+                configMapKeyRef:
+                  name: filtros-config
+                  key: OMP_NUM_THREADS
+          # gunicorn corre 2 procesos y cada uno puede usar 2 hilos de OpenMP,
+          # o sea hasta 4 hilos. Se piden 2 CPU para que el planificador
+          # reparta las réplicas y no se pone límite de CPU para que la réplica
+          # pueda usar todo el nodo.
+          resources:
+            requests:
+              cpu: "2"
+              memory: 512Mi
+              ephemeral-storage: 256Mi
+            limits:
+              memory: 1Gi
+              ephemeral-storage: 2Gi
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10

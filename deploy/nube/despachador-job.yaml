@@ -1,0 +1,42 @@
+# El despachador procesa el lote y termina, por eso es un Job.
+# La primera vez genera las 64 imágenes en el disco (lo hace entrada.sh).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: despachador
+  namespace: filtros
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app: despachador
+    spec:
+      restartPolicy: Never
+      # el despachador no usa la API de Kubernetes
+      automountServiceAccountToken: false
+      containers:
+        - name: despachador
+          image: ${IMAGEN_DESPACHADOR}
+          envFrom:
+            - configMapRef:
+                name: filtros-config
+          env:
+            # solo es la etiqueta que despachar.py pone en su CSV
+            - name: TRABAJADORES
+              value: "${REPLICAS}"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+              ephemeral-storage: 128Mi
+            limits:
+              memory: 512Mi
+              ephemeral-storage: 1Gi
+          volumeMounts:
+            - name: lote
+              mountPath: /datos
+      volumes:
+        - name: lote
+          persistentVolumeClaim:
+            claimName: lote

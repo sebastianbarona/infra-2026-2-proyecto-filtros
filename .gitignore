@@ -12,3 +12,5 @@ motor/arnes
 !motor/tests/datos/*.pgm
 .venv/
 __pycache__/
+deploy/nube/config.env
+gha-creds-*.json

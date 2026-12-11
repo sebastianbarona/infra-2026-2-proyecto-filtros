@@ -9,10 +9,10 @@
 
 | Criterio | Archivo |
 |---|---|
-| Corrección de los filtros nuevos |  |
-| Paralelización con OpenMP |  |
-| Instrumentación y análisis |  |
-| Separación de componentes y despliegue local |  |
-| Despliegue en la nube con Kubernetes |  |
-| Automatización y calidad de código |  |
-| Informe y conclusiones |  |
+| Corrección de los filtros nuevos | [02-motor.md](./02-motor.md); las pruebas están en `motor/tests/` |
+| Paralelización con OpenMP | [02-motor.md](./02-motor.md) |
+| Instrumentación y análisis | [02-motor.md](./02-motor.md) para el motor; [03-despliegue.md](./03-despliegue.md#throughput-con-1-y-3-réplicas) para el servicio en la nube |
+| Separación de componentes y despliegue local | [01-arquitectura.md](./01-arquitectura.md) y [03-despliegue.md](./03-despliegue.md#1-servicio-local-con-docker-y-compose) |
+| Despliegue en la nube con Kubernetes | [03-despliegue.md](./03-despliegue.md#2-nube-gke); los manifiestos están en `deploy/nube/` |
+| Automatización y calidad de código | [03-despliegue.md](./03-despliegue.md#automatización-con-github-actions) y [SonarQube](./03-despliegue.md#sonarqube); los flujos están en `.github/workflows/` |
+| Informe y conclusiones | [04-conclusiones.md](./04-conclusiones.md) |

@@ -1,0 +1,13 @@
+# Disco para las 64 imágenes del lote y los resultados.
+# Solo lo monta el Job del despachador.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lote
+  namespace: filtros
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: standard-rwo
+  resources:
+    requests:
+      storage: 10Gi

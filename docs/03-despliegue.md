@@ -59,4 +59,110 @@ La primera corrida con 1 trabajador incluye el arranque en frío. Con `gris,caja
 
 ## 2. Nube (GKE)
 
-_Sección a cargo de la persona 4._
+El mismo servicio se despliega en un clúster de GKE (Google Kubernetes Engine).
+Los manifiestos y los scripts están en `deploy/nube/`. Las imágenes son las
+mismas del despliegue local: no se cambió nada del trabajador ni del
+despachador.
+
+### Qué hay en el clúster
+
+| Recurso | Archivo | Para qué sirve |
+|---|---|---|
+| Namespace `filtros` | `namespace.yaml` | Tener todo junto y poder borrarlo de una vez |
+| ConfigMap | `configmap.yaml` | Hilos de OpenMP, URL del trabajador, concurrencia y cadena de filtros |
+| PVC `lote` | `pvc.yaml` | Disco donde están las 64 imágenes de entrada y los resultados |
+| Deployment `trabajador` | `trabajador-deployment.yaml` | Las réplicas que ejecutan el motor |
+| Service `trabajador` | `trabajador-service.yaml` | Una dirección fija (puerto 8000) para llegar a los trabajadores |
+| Job `despachador` | `despachador-job.yaml` | Reparte el lote y termina |
+
+Las variables del ConfigMap se llaman igual que las que lee `despachar.py`
+(`URL_TRABAJADOR`, `CONCURRENCIA`, `FILTROS`, `ENTORNO`). El número de
+trabajadores que escribe el despachador en su CSV se le pasa al Job al crearlo,
+leyéndolo del Deployment.
+
+### Decisiones que tomamos
+
+- **CPU del trabajador.** gunicorn arranca 2 procesos y cada uno puede usar 2
+  hilos de OpenMP, o sea hasta 4 hilos por réplica. Cada réplica pide 2 CPU
+  para que el planificador las reparta, y no tiene límite de CPU para que
+  pueda usar todo el nodo (con nodos de 4 CPU). Si se le pusiera un límite de 2,
+  Kubernetes frenaría los hilos de sobra y los tiempos saldrían peores sin
+  culpa del algoritmo.
+- **Una réplica por nodo.** Usamos `topologySpreadConstraints` para que las
+  réplicas no queden juntas. Así la comparación entre 1 y 3 réplicas es más
+  justa.
+- **El reparto lo hace el Service.** El despachador abre una conexión nueva por
+  cada petición, así que el Service las reparte entre las réplicas. Si algún día
+  reutilizara la misma conexión, todo llegaría a una sola réplica.
+- **El despachador es un Job.** Procesa el lote y termina. Con
+  `backoffLimit: 0` si falla no reintenta, para que un error no se mezcle con
+  el tiempo medido.
+- **El disco.** La primera vez, `entrada.sh` genera las 64 imágenes de
+  1024x1024 en el disco; las siguientes veces ya están ahí. Es `ReadWriteOnce`
+  porque solo lo monta el Job.
+- **Pruebas de salud.** `/readyz` indica cuándo la réplica puede recibir
+  peticiones y `/healthz` si hay que reiniciarla. Ya existían en el trabajador.
+
+### Automatización con GitHub Actions
+
+| Flujo | Cuándo corre | Qué hace |
+|---|---|---|
+| `ci.yml` | En cada push a `main` y en cada pull request | Compila el motor, corre las pruebas byte a byte y revisa los scripts con shellcheck |
+| `desplegar.yml` | Solo a mano | Construye y sube las imágenes, aplica los manifiestos, escala el trabajador y corre el lote |
+
+`desplegar.yml` no corre solo porque un clúster prendido gasta crédito.
+
+Para autenticarse en Google Cloud usamos Workload Identity Federation. GitHub
+da un token temporal y Google lo cambia por credenciales también temporales de
+una cuenta de servicio, así que no hay que guardar ninguna llave JSON en el
+repositorio. Solo este repositorio puede usar esa cuenta de servicio.
+
+Las variables que usa el flujo (proyecto, región, zona, clúster, repositorio de
+imágenes, proveedor y cuenta de servicio) están guardadas como variables del
+repositorio. El flujo no necesita ningún secreto.
+
+### SonarQube
+
+El análisis lo hace SonarQube Cloud con su análisis automático, conectado al
+repositorio de GitHub. Revisa cada push a `main` y cada pull request, y deja el
+resultado como un check del PR (`SonarCloud Code Analysis`) con la compuerta de
+calidad.
+
+PENDIENTE: resumen del primer análisis (bugs, vulnerabilidades, code smells y
+si pasó la compuerta de calidad).
+
+| # | Hallazgo (regla y archivo) | Por qué importa | Cómo lo corregimos | Commit |
+|---|---|---|---|---|
+| 1 | PENDIENTE | | | |
+| 2 | PENDIENTE | | | |
+
+### Throughput con 1 y 3 réplicas
+
+Se midió con `deploy/nube/medir.sh`. El script escala el Deployment, hace una
+primera corrida que no se anota (genera las imágenes del lote y baja la imagen
+a los nodos) y guarda tres corridas del lote de 64 imágenes en
+`mediciones/nube.csv`. El tiempo es el que mide el propio despachador, el mismo
+que en el despliegue local, y la cadena es `gris,gaussiano,sobel,otsu`.
+
+| Réplicas | Mediana [s] | Imágenes/s | Speedup | Eficiencia |
+|---:|---:|---:|---:|---:|
+| 1 | PENDIENTE | | 1.00 | 1.00 |
+| 3 | PENDIENTE | | | |
+
+PENDIENTE: explicar por qué el speedup no llega a 3 y comparar con lo que se
+vio en local.
+
+### Gasto del crédito y apagado del clúster
+
+`crear-cluster.sh` y `apagar.sh` anotan la hora en `mediciones/nube-horas.txt`
+y de ahí se sacan las horas que estuvo prendido el clúster. `apagar.sh` borra
+primero el namespace porque el disco del PVC puede quedar cobrando aunque se
+borre el clúster. Al final guarda en `mediciones/evidencia-apagado.txt` la lista
+de clústeres, discos, balanceadores, IP e instancias que quedan en el proyecto.
+
+PENDIENTE:
+
+- Horas de clúster, tipo de máquina y número de nodos usados.
+- Captura del gasto en Facturación → Informes, con el crédito que queda.
+- `evidencia-apagado.txt` con las listas vacías y captura de la consola de GKE
+  sin clústeres.

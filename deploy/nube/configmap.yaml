@@ -1,0 +1,14 @@
+# Las variables del despachador se llaman igual que las que lee despachar.py.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: filtros-config
+  namespace: filtros
+data:
+  # hilos de OpenMP de cada proceso del motor
+  OMP_NUM_THREADS: "2"
+  # el Service reparte entre las réplicas del trabajador (puerto 8000)
+  URL_TRABAJADOR: "http://trabajador:8000"
+  CONCURRENCIA: "8"
+  FILTROS: "gris,gaussiano,sobel,otsu"
+  ENTORNO: "nube"
