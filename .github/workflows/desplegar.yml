@@ -44,10 +44,14 @@ jobs:
           gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
           base="${REGION}-docker.pkg.dev/${PROYECTO}/${REPO_AR}"
           # el contexto es la raíz porque el trabajador necesita compilar el motor
-          docker build -f trabajador/Dockerfile  -t "${base}/trabajador:${ETIQUETA}"  .
-          docker build -f despachador/Dockerfile -t "${base}/despachador:${ETIQUETA}" .
+          # cada imagen sube con la etiqueta del commit y con latest, porque los
+          # scripts de deploy/nube usan latest cuando se corren a mano
+          docker build -f trabajador/Dockerfile  -t "${base}/trabajador:${ETIQUETA}"  -t "${base}/trabajador:latest"  .
+          docker build -f despachador/Dockerfile -t "${base}/despachador:${ETIQUETA}" -t "${base}/despachador:latest" .
           docker push "${base}/trabajador:${ETIQUETA}"
+          docker push "${base}/trabajador:latest"
           docker push "${base}/despachador:${ETIQUETA}"
+          docker push "${base}/despachador:latest"
 
       - name: Conectar kubectl al clúster
         run: gcloud container clusters get-credentials "$CLUSTER" --zone "$ZONA" --project "$PROYECTO"
