@@ -9,7 +9,7 @@ replicas="${1:?uso: $0 REPLICAS [REPETICIONES]}"
 repeticiones="${2:-3}"
 csv="$DIR_MEDICIONES/nube.csv"
 
-[ -f "$csv" ] || echo "replicas,repeticion,segundos,imagenes_por_segundo" > "$csv"
+[[ -f "$csv" ]] || echo "replicas,repeticion,segundos,imagenes_por_segundo" > "$csv"
 
 kubectl -n "$NS" scale deployment/trabajador --replicas="$replicas"
 kubectl -n "$NS" rollout status deployment/trabajador --timeout=300s

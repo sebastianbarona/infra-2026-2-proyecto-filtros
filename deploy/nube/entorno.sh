@@ -2,7 +2,7 @@
 # Variables que usan todos los scripts.
 # Se leen de config.env; en GitHub Actions vienen del entorno.
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [ -f "$dir/config.env" ]; then
+if [[ -f "$dir/config.env" ]]; then
   set -a
   # shellcheck source=/dev/null
   . "$dir/config.env"

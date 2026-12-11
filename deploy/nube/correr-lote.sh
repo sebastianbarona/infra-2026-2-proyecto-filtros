@@ -18,8 +18,8 @@ envsubst '${IMAGEN_DESPACHADOR} ${REPLICAS}' < despachador-job.yaml | kubectl ap
 for _ in $(seq 1 400); do
   ok=$(kubectl -n "$NS" get job despachador -o jsonpath='{.status.succeeded}')
   mal=$(kubectl -n "$NS" get job despachador -o jsonpath='{.status.failed}')
-  [ "${ok:-0}" -ge 1 ] && break
-  if [ "${mal:-0}" -ge 1 ]; then
+  [[ "${ok:-0}" -ge 1 ]] && break
+  if [[ "${mal:-0}" -ge 1 ]]; then
     kubectl -n "$NS" logs job/despachador --tail=50 >&2
     echo "el lote falló" >&2
     exit 1
