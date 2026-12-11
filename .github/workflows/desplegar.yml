@@ -19,21 +19,23 @@ env:
   CLUSTER: ${{ vars.GKE_CLUSTER }}
   REPO_AR: ${{ vars.AR_REPOSITORIO }}
   ETIQUETA: ${{ github.sha }}
+  # el input se lee desde una variable de entorno, no directo dentro de un run
+  REPLICAS: ${{ inputs.replicas }}
 
 jobs:
   desplegar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@eef61447b9ff4aafe5dcd4e0bbf5d482be7e7871 # v4.2.1
 
       - name: Autenticar en Google Cloud
-        uses: google-github-actions/auth@v3
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVEEDOR }}
           service_account: ${{ vars.GCP_CUENTA_SERVICIO }}
 
       - name: Instalar gcloud y el plugin de GKE
-        uses: google-github-actions/setup-gcloud@v3
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
         with:
           install_components: gke-gcloud-auth-plugin
 
@@ -55,10 +57,12 @@ jobs:
 
       - name: Escalar el trabajador
         run: |
-          kubectl -n filtros scale deployment/trabajador --replicas="${{ inputs.replicas }}"
+          # solo se aceptan números, para que el input no pueda traer otra cosa
+          [[ "$REPLICAS" =~ ^[0-9]+$ ]] || { echo "replicas debe ser un número"; exit 1; }
+          kubectl -n filtros scale deployment/trabajador --replicas="$REPLICAS"
           kubectl -n filtros rollout status deployment/trabajador --timeout=300s
 
       - name: Correr el lote de prueba
         run: |
           seg=$(deploy/nube/correr-lote.sh)
-          echo "El lote tardó ${seg} s con ${{ inputs.replicas }} réplica(s)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "El lote tardó ${seg} s con ${REPLICAS} réplica(s)" | tee -a "$GITHUB_STEP_SUMMARY"
