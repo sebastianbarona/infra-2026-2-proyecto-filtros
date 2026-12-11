@@ -107,7 +107,7 @@ leyéndolo del Deployment.
 
 | Flujo | Cuándo corre | Qué hace |
 |---|---|---|
-| `ci.yml` | En cada push a `main` y en cada pull request | Compila el motor, corre las pruebas, revisa los scripts con shellcheck y analiza el código con SonarQube |
+| `ci.yml` | En cada push a `main` y en cada pull request | Compila el motor, corre las pruebas byte a byte y revisa los scripts con shellcheck |
 | `desplegar.yml` | Solo a mano | Construye y sube las imágenes, aplica los manifiestos, escala el trabajador y corre el lote |
 
 `desplegar.yml` no corre solo porque un clúster prendido gasta crédito.
@@ -119,9 +119,14 @@ repositorio. Solo este repositorio puede usar esa cuenta de servicio.
 
 Las variables que usa el flujo (proyecto, región, zona, clúster, repositorio de
 imágenes, proveedor y cuenta de servicio) están guardadas como variables del
-repositorio. El único secreto es `SONAR_TOKEN`.
+repositorio. El flujo no necesita ningún secreto.
 
 ### SonarQube
+
+El análisis lo hace SonarQube Cloud con su análisis automático, conectado al
+repositorio de GitHub. Revisa cada push a `main` y cada pull request, y deja el
+resultado como un check del PR (`SonarCloud Code Analysis`) con la compuerta de
+calidad.
 
 PENDIENTE: resumen del primer análisis (bugs, vulnerabilidades, code smells y
 si pasó la compuerta de calidad).
