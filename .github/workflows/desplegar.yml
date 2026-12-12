@@ -54,7 +54,8 @@ jobs:
           docker push "${base}/despachador:latest"
 
       - name: Conectar kubectl al clúster
-        run: gcloud container clusters get-credentials "$CLUSTER" --zone "$ZONA" --project "$PROYECTO"
+        # el acceso al plano de control es por DNS: lo decide un permiso de Google y no una lista de IP
+        run: gcloud container clusters get-credentials "$CLUSTER" --zone "$ZONA" --project "$PROYECTO" --dns-endpoint
 
       - name: Aplicar los manifiestos
         run: deploy/nube/aplicar.sh
