@@ -7,7 +7,7 @@ despachador que reparte el lote entre varios trabajadores.
 
 | Nombre completo | Código | Correo institucional |
 |---|---|---|
-|  |  |  |
+|Valentina Cifuentes Badillo | 202611030 | cifuentes.valentina@correounivalle.edu.co |
 |  |  |  |
 |  |  |  |
 
