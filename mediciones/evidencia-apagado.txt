@@ -1,0 +1,10 @@
+# 2026-12-12T19:16:34Z  proyecto filtros-infra-2026
+## clusteres
+## discos
+Listed 0 items.
+## balanceadores
+Listed 0 items.
+## ips
+Listed 0 items.
+## instancias
+Listed 0 items.
