@@ -7,9 +7,10 @@ despachador que reparte el lote entre varios trabajadores.
 
 | Nombre completo | Código | Correo institucional |
 |---|---|---|
-|Valentina Cifuentes Badillo | 202611030 | cifuentes.valentina@correounivalle.edu.co |
-|  |  |  |
-|  |  |  |
+|Valentina Cifuentes Badillo | 2611030 | cifuentes.valentina@correounivalle.edu.co |
+|Juan Sebastian Huertas Montoya | 2459505 | huertas.juan@correounivalle.edu.co |
+|Juan Sebastian Barona | 2266123 | juan.sebastian.barona@correounivalle.edu.co |
+|Daniel Steven Holguin |       | daniel.steven.holguin@correounivalle.edu.co |
 
 El informe está en [`docs/`](docs/).
 
